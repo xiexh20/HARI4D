@@ -1,0 +1,16 @@
+Patch for SAM 3D Body (https://github.com/facebookresearch/sam-3d-body) at commit b5c765a; SAM 3D Body is under the SAM License.
+
+diff --git a/sam_3d_body/models/meta_arch/sam3d_body.py b/sam_3d_body/models/meta_arch/sam3d_body.py
+index 165106f..1f07fe0 100644
+--- a/sam_3d_body/models/meta_arch/sam3d_body.py
++++ b/sam_3d_body/models/meta_arch/sam3d_body.py
+@@ -1380,6 +1380,9 @@ class SAM3DBody(BaseModel):
+             & hand_kps2d_valid_mask
+             & hand_wrist_kps2d_valid_mask
+         )
++        # Expose the per-hand validity mask ([left, right]) to the caller;
++        # the model's output does not change.
++        self.last_hand_valid_mask = hand_valid_mask.detach().cpu()
+ 
+         # Keypoint prompting with the body decoder.
+         # We use the wrist location from the hand decoder and the elbow location

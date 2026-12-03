@@ -1,0 +1,35 @@
+Patch for MHR (https://github.com/facebookresearch/MHR) at commit 5deda6a; MHR is under the Apache License 2.0.
+
+diff --git a/tools/mhr_smpl_conversion/pymomentum_fitting.py b/tools/mhr_smpl_conversion/pymomentum_fitting.py
+index 58bcde0..bccf3d7 100644
+--- a/tools/mhr_smpl_conversion/pymomentum_fitting.py
++++ b/tools/mhr_smpl_conversion/pymomentum_fitting.py
+@@ -24,7 +24,6 @@ import logging
+ from functools import lru_cache
+ 
+ import numpy as np
+-import pymomentum.solver as pym_solve
+ import torch
+ from mhr.mhr import MHR
+ from sklearn.cluster import KMeans
+@@ -443,8 +442,10 @@ class PyMomentumModelFitting:
+ 
+     def _get_solver_options(
+         self, stage: PyMomentumOptimizationStage
+-    ) -> pym_solve.SolverOptions:
++    ) -> "pym_solve.SolverOptions":
+         """Get optimized solver options for PyMomentum optimization."""
++        import pymomentum.solver as pym_solve
++
+         levmar_lambda = 0.01
+         if stage.levmar_lambda is not None:
+             levmar_lambda = stage.levmar_lambda
+@@ -471,6 +472,8 @@ class PyMomentumModelFitting:
+ 
+         solver_options = self._get_solver_options(stage)
+ 
++        import pymomentum.solver as pym_solve
++
+         solved_parameters = pym_solve.solve_ik(
+             character=self._bs_character,
+             active_parameters=stage.active_parameter_mask,

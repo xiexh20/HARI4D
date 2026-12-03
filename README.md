@@ -1,22 +1,90 @@
 # HARI4D: Hand-Articulation Aware 4D Reconstruction of Human-Object Interaction
-[ArXiv](https://arxiv.org/pdf/2611.32932) | [Project page](https://virtualhumans.mpi-inf.mpg.de/hari4d/)
+[arXiv](https://arxiv.org/abs/2611.32932) | [Project page](https://virtualhumans.mpi-inf.mpg.de/hari4d/)
 
-Official implementation for the paper HARI4D
+Official implementation for the paper HARI4D.
 
-TLDR: From a monocular RGB video, HARI4D reconstructs the 4D full-body object interaction with articulated hands.
+TLDR: From a monocular RGB video, HARI4D reconstructs the 4D full-body human-object interaction with articulated hands.
+
+Semin Kim, Xianghui Xie, Chuqiao Li, Jongyoo Kim, Gerard Pons-Moll
 
 ![HARI4D teaser](https://virtualhumans.mpi-inf.mpg.de/hari4d/HARI4D_teaser.gif)
 
 ## Updates
 
+- **Dec 4, 2026:** Released the in-the-wild pipeline.
 - **Nov 25, 2026:** HARI4D is online. See [arXiv](https://arxiv.org/abs/2611.32932).
 
 ## TODO
 
-- [ ] Demo inference on in-the-wild videos
-- [ ] Inference on ARCTIC/BEHAVE videos
-- [ ] Evaluation
-- [ ] Training
+- [x] In-the-wild pipeline
+- [ ] ARCTIC evaluation script
+- [ ] BEHAVE evaluation script
+- [ ] Demo on ARCTIC
+- [ ] Demo on in-the-wild videos
+- [ ] Training script
+
+## Installation
+
+Tested on Ubuntu 22.04 with CUDA 12.8 and an RTX 5090.
+
+```bash
+git clone <this repository> HARI4D && cd HARI4D
+bash install.sh
+```
+
+`install.sh` creates the conda environment `hari4d`, clones [SAM 3D Body](https://github.com/facebookresearch/sam-3d-body), [MHR](https://github.com/facebookresearch/MHR) and [HOI-DETR](https://github.com/AhmadDarKhalil/HOI-DETR) into `third_party/` and downloads the pretrained front-end models.
+
+### Checkpoints and body models
+
+```
+HARI4D/
+├── weights/                                    HARI4D checkpoints
+│   ├── tracker.pth
+│   ├── reachnet.pt
+│   └── touchnet.pt
+├── third_party/foundationpose/weights/         FoundationPose
+│   ├── 2023-10-28-18-33-37/
+│   └── 2024-01-11-20-02-45/
+└── data/body_models/                           SMPL-X
+    ├── SMPLX_NEUTRAL.npz
+    └── MANO_SMPLX_vertex_ids.pkl
+```
+
+- HARI4D checkpoints: unzip [hari4d_weights.zip](https://drive.google.com/file/d/1rI3a7LNXtKCcEaCdjMAuNxhrFUfPpOrH/view?usp=drive_link) in the repository root.
+- FoundationPose: the two weight folders linked in the [FoundationPose](https://github.com/NVlabs/FoundationPose) README.
+- SMPL-X: SMPL-X v1.1 (NPZ) and the MANO vertex indices from the [SMPL-X website](https://smpl-x.is.tue.mpg.de).
+
+## Running
+
+One folder per clip (one person, one rigid object, a static camera, 30 fps):
+
+```
+CLIP_DIR/
+├── rgb/            00000.jpg, 00001.jpg, ...   (zero-padded)
+├── human_mask/     00000.png, 00001.png, ...   (white = person)
+├── object_mask/    00000.png, 00001.png, ...   (white = object)
+└── object.obj      the object mesh (any scale)
+```
+
+```bash
+conda activate hari4d
+python run_hari4d.py --input CLIP_DIR --out OUT_DIR
+```
+
+`--gpu N` picks the GPU (default 0). To start from a video, add `--video clip.mp4`: the frames are extracted into `CLIP_DIR/rgb/` and the run stops; add the masks, then run again without `--video`.
+
+Results in `OUT_DIR/results/`, in the camera frame (`frames` in each .npz gives the input frame of each row):
+
+| file | content |
+|---|---|
+| `smplx.npz` | per frame: SMPL-X parameters (neutral, `flat_hand_mean=True`, no PCA), vertices and joints |
+| `object.npz` | per frame: rotation `R` and translation `t` of `object_mesh.obj`, its vertices |
+| `object_mesh.obj` | the metric object mesh |
+| `camera.json` | intrinsics `K`, image width and height |
+
+## Acknowledgements
+
+Built on [FoundationPose](https://github.com/NVlabs/FoundationPose), [FoundationPose++](https://github.com/teal024/FoundationPose-plus-plus) (its Kalman filter follows [deep_sort](https://github.com/nwojke/deep_sort)), [SAM 3D Body](https://github.com/facebookresearch/sam-3d-body) with [DINOv3](https://github.com/facebookresearch/dinov3), [MHR](https://github.com/facebookresearch/MHR) and [Momentum](https://github.com/facebookresearch/momentum), [MoGe](https://github.com/microsoft/MoGe), [HOI-DETR](https://github.com/AhmadDarKhalil/HOI-DETR), [SMPL-X](https://github.com/vchoutas/smplx), [MANO](https://mano.is.tue.mpg.de), [PyTorch3D](https://github.com/facebookresearch/pytorch3d) and [nvdiffrast](https://github.com/NVlabs/nvdiffrast).
 
 ## Citation
 
