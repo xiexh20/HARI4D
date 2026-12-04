@@ -5,7 +5,7 @@ Official implementation for the paper HARI4D.
 
 TLDR: From a monocular RGB video, HARI4D reconstructs the 4D full-body human-object interaction with articulated hands.
 
-Semin Kim, Xianghui Xie, Chuqiao Li, Jongyoo Kim, Gerard Pons-Moll
+Authors: Semin Kim, Xianghui Xie, Chuqiao Li, Jongyoo Kim, Gerard Pons-Moll
 
 ![HARI4D teaser](https://virtualhumans.mpi-inf.mpg.de/hari4d/HARI4D_teaser.gif)
 
