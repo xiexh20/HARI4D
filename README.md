@@ -29,7 +29,7 @@ Authors: Semin Kim, Xianghui Xie, Chuqiao Li, Jongyoo Kim, Gerard Pons-Moll
 Tested on Ubuntu 22.04 with CUDA 12.8 on an RTX 5090 and CUDA 12.6 on an RTX 4090. Needs conda, a CUDA 12 toolkit and the system packages listed at the top of `install.sh`.
 
 ```bash
-git clone https://github.com/SimonKim4100/HARI4D.git && cd HARI4D
+git clone https://github.com/xiexh20/HARI4D.git && cd HARI4D
 bash install.sh   # with CUDA 12.6: CUDA_HOME=/usr/local/cuda-12.6 bash install.sh
 ```
 
@@ -106,7 +106,7 @@ Results in `OUT_DIR/results/`, in the camera frame (`frames` in each .npz gives 
 
 ## Acknowledgements
 
-Built on [FoundationPose](https://github.com/NVlabs/FoundationPose), [FoundationPose++](https://github.com/teal024/FoundationPose-plus-plus), [SAM 3D Body](https://github.com/facebookresearch/sam-3d-body), [MHR](https://github.com/facebookresearch/MHR), [MoGe](https://github.com/microsoft/MoGe), [HOI-DETR](https://github.com/AhmadDarKhalil/HOI-DETR) and [SMPL-X](https://github.com/vchoutas/smplx).
+Built on [FoundationPose](https://github.com/NVlabs/FoundationPose), [FoundationPose++](https://github.com/teal024/FoundationPose-plus-plus), [SAM 3D Body](https://github.com/facebookresearch/sam-3d-body), [MHR](https://github.com/facebookresearch/MHR), [MoGe](https://github.com/microsoft/MoGe), [HOI-DETR](https://github.com/AhmadDarKhalil/HOI-DETR), [SMPL-X](https://github.com/vchoutas/smplx) and [MANO](https://mano.is.tue.mpg.de).
 
 ## Citation
 
