@@ -1,4 +1,4 @@
-"""The canonical object mesh of a clip that comes without object.obj (the paper, Sec. 3.1): SAM 3D Objects on the rest
+"""The canonical object mesh of a clip that comes without object.obj: SAM 3D Objects on the rest
 frame B, from its image and object mask, made solid and decimated as for the paper's in-the-wild results. init.py runs it
 in its own process between the frame selection and the metric size.
 SAM 3D Objects gives a thin hollow shell. The solid: a grid of GRID cells along the longest axis; a point is solid when it is

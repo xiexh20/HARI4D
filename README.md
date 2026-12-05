@@ -86,7 +86,7 @@ CLIP_DIR/
 └── object.obj      optional: the object mesh (any scale)
 ```
 
-Without `object.obj`, SAM 3D Objects reconstructs the object from the rest frame (the paper, Sec. 3.1), in `OUT_DIR/work/object/object_sam3d.obj`.
+Without `object.obj`, SAM 3D Objects reconstructs the object from the rest frame, in `OUT_DIR/work/object/object_sam3d.obj`.
 
 ```bash
 conda activate hari4d
