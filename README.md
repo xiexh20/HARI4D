@@ -106,7 +106,7 @@ Results in `OUT_DIR/results/`, in the camera frame (`frames` in each .npz gives 
 
 ## Acknowledgements
 
-Built on [FoundationPose](https://github.com/NVlabs/FoundationPose), [FoundationPose++](https://github.com/teal024/FoundationPose-plus-plus) (its Kalman filter follows [deep_sort](https://github.com/nwojke/deep_sort)), [SAM 3D Body](https://github.com/facebookresearch/sam-3d-body) with [DINOv3](https://github.com/facebookresearch/dinov3), [MHR](https://github.com/facebookresearch/MHR) and [Momentum](https://github.com/facebookresearch/momentum), [MoGe](https://github.com/microsoft/MoGe), [HOI-DETR](https://github.com/AhmadDarKhalil/HOI-DETR), [SMPL-X](https://github.com/vchoutas/smplx), [MANO](https://mano.is.tue.mpg.de), [PyTorch3D](https://github.com/facebookresearch/pytorch3d) and [nvdiffrast](https://github.com/NVlabs/nvdiffrast).
+Built on [FoundationPose](https://github.com/NVlabs/FoundationPose), [FoundationPose++](https://github.com/teal024/FoundationPose-plus-plus) (its Kalman filter follows [deep_sort](https://github.com/nwojke/deep_sort)), [SAM 3D Body](https://github.com/facebookresearch/sam-3d-body) with [DINOv3](https://github.com/facebookresearch/dinov3), [MHR](https://github.com/facebookresearch/MHR) and [Momentum](https://github.com/facebookresearch/momentum), [MoGe](https://github.com/microsoft/MoGe), [HOI-DETR](https://github.com/AhmadDarKhalil/HOI-DETR), [SMPL-X](https://github.com/vchoutas/smplx), [PyTorch3D](https://github.com/facebookresearch/pytorch3d) and [nvdiffrast](https://github.com/NVlabs/nvdiffrast).
 
 ## Citation
 
