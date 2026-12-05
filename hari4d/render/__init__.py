@@ -1,7 +1,7 @@
 """Videos of a run in the style of our supplementary material, rendered with Blender (render.py; demo.py runs it at the
 end): the input frames, our reconstruction seen from the input camera, a level close-up of the hands, and the three
 side by side. They come from OUT_DIR/results/ and the frames in OUT_DIR/work/clip/rgb/; the object keeps the vertex
-colours of OUT_DIR/work/clip/object.obj if it has them. hari4d.render.views (the floor, the crop and the cameras) and
+colours of its canonical mesh if it has them. hari4d.render.views (the floor, the crop and the cameras) and
 hari4d.render.blender (one process per rendered panel, both at once when the GPU has room) run as processes on the given
 GPU, then hari4d.render.video writes OUT_DIR/render/{input,ours,closeup,side_by_side}.mp4. The rendered frames stay in
 OUT_DIR/render/frames/ until the videos are written, the logs stay in OUT_DIR/render/logs/."""

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Installs everything HARI4D needs except the FoundationPose weights and the SMPL-X body model files (README.md): one
-# conda environment, SAM 3D Body, MHR and HOI-DETR under third_party/ (with our patches), FoundationPose's C++
-# extension, our checkpoints and the pretrained front-end models.
+# conda environment, SAM 3D Body, SAM 3D Objects, MHR and HOI-DETR under third_party/ (with our patches), FoundationPose's
+# C++ extension, our checkpoints and the pretrained front-end models.
 #
 #   bash install.sh                  # all steps in order: code env torch packages pymomentum mycpp models check
 #   bash install.sh models check     # only the steps given
@@ -10,8 +10,9 @@
 # gcc / g++, cmake >= 3.15, Boost, Eigen3, OpenMP and the X11 libraries Blender's Python module links (Ubuntu:
 # sudo apt install build-essential cmake ffmpeg libboost-system-dev libboost-program-options-dev libeigen3-dev
 # libx11-6 libxi6 libxfixes3 libxrender1 libxkbcommon0 libsm6 libice6).
-# SAM 3D Body is gated: request access at https://huggingface.co/facebook/sam-3d-body-dinov3 and log in to Hugging Face
-# (huggingface-cli login, or set HF_TOKEN) before the 'models' step.
+# SAM 3D Body and SAM 3D Objects are gated: request access at https://huggingface.co/facebook/sam-3d-body-dinov3 and
+# https://huggingface.co/facebook/sam-3d-objects and log in to Hugging Face (huggingface-cli login, or set HF_TOKEN) before
+# the 'models' step.
 # Settings: ENV_NAME [hari4d], ENV_PREFIX [$(conda info --base)/envs/$ENV_NAME], CUDA_HOME [/usr/local/cuda-12.8],
 # MAX_JOBS [16], TORCH_CUDA_ARCH_LIST [GPU 0's compute capability, e.g. 12.0 on an RTX 50xx; set it to build
 # without a GPU].
@@ -29,6 +30,15 @@ PY="$PREFIX/bin/python"
 export PATH="$PREFIX/bin:$CUDA_HOME/bin:$PATH"
 MYCPP="$ROOT/third_party/foundationpose/mycpp"
 
+hub_clone() {   # hub_dir name commit: facebookresearch/<name> at that commit, where torch.hub looks for it
+    local dir="$1/facebookresearch_$2_main"
+    if [ -d "$dir" ]; then echo "$dir exists"; return; fi
+    rm -rf "$dir.part"
+    git clone "https://github.com/facebookresearch/$2" "$dir.part"
+    git -C "$dir.part" checkout -q "$3"
+    mv "$dir.part" "$dir"
+}
+
 clone() {   # url folder commit [patch]
     local dir="$ROOT/third_party/$2"
     if [ -d "$dir/.git" ]; then echo "$dir exists"; return; fi
@@ -37,8 +47,9 @@ clone() {   # url folder commit [patch]
     if [ -n "${4:-}" ]; then git -C "$dir" apply "$ROOT/patches/$4"; fi
 }
 
-step_code() {       # SAM 3D Body, MHR and HOI-DETR at the tested commits
+step_code() {       # SAM 3D Body, SAM 3D Objects, MHR and HOI-DETR at the tested commits
     clone https://github.com/facebookresearch/sam-3d-body sam-3d-body b5c765a sam3d_body_hand_validity.patch
+    clone https://github.com/facebookresearch/sam-3d-objects sam-3d-objects 81a8237 sam3d_objects_utils3d.patch
     clone https://github.com/facebookresearch/MHR MHR 5deda6a mhr_lazy_solver.patch
     clone https://github.com/AhmadDarKhalil/HOI-DETR HOI-DETR 1b36729
 }
@@ -90,21 +101,35 @@ step_models() {     # our checkpoints (weights/) and the pretrained front-end mo
         mv "$ckpt.part" "$ckpt"; fi
     if [ -f "$ROOT/third_party/MHR/assets/compact_v6_1.model" ]; then echo "MHR assets exist"; else
         (cd "$ROOT/third_party/MHR" && "$PY" -m mhr.download_assets --release v1.0.1); fi
-    # the commits pinned in hari4d/config.py (MOGE3, SAM3D_BODY)
+    # the commits pinned in hari4d/config.py (MOGE3, MOGE1, SAM3D_BODY, SAM3D_OBJECTS)
     "$PREFIX/bin/huggingface-cli" download Ruicheng/moge-3-vitg --revision 6ef26c5a4b4148dab5ccaacdb08b72dc66380475
+    "$PREFIX/bin/huggingface-cli" download Ruicheng/moge-vitl --revision ad326bfb61facd6c52b5a825bc1e34d7c97d9672
     "$PREFIX/bin/huggingface-cli" download facebook/sam-3d-body-dinov3 --revision 11aaa346c7204874a1cbafe3d39a979080b2c55a || {
         echo "SAM 3D Body is gated: request access at https://huggingface.co/facebook/sam-3d-body-dinov3, log in with" \
              "'$PREFIX/bin/huggingface-cli login' (or set HF_TOKEN), then: bash install.sh models check" >&2; exit 1; }
-    local hub  # the DINOv3 code SAM 3D Body loads through torch.hub
-    hub="$("$PY" -c 'import torch; print(torch.hub.get_dir())')/facebookresearch_dinov3_main"
-    if [ -d "$hub" ]; then echo "$hub exists"; else
-        git clone https://github.com/facebookresearch/dinov3 "$hub" && git -C "$hub" checkout -q 31703e4; fi
+    local s3o="$ROOT/third_party/sam-3d-objects/checkpoints"   # SAM 3D Objects reads its weights from checkpoints/hf
+    if [ -f "$s3o/hf/pipeline.yaml" ]; then echo "$s3o/hf exists"; else
+        "$PREFIX/bin/huggingface-cli" download facebook/sam-3d-objects --revision 2e73555018d2741ccd486e56c24fac41155a1dc6 \
+            --include "checkpoints/*" --local-dir "$s3o/hf-download" || {
+            echo "SAM 3D Objects is gated: request access at https://huggingface.co/facebook/sam-3d-objects, log in with" \
+                 "'$PREFIX/bin/huggingface-cli login' (or set HF_TOKEN), then: bash install.sh models check" >&2; exit 1; }
+        mv "$s3o/hf-download/checkpoints" "$s3o/hf" && rm -rf "$s3o/hf-download"; fi
+    local hub  # the DINOv3 code SAM 3D Body and the DINOv2 code and weights SAM 3D Objects load through torch.hub
+    hub="$("$PY" -c 'import torch; print(torch.hub.get_dir())')"
+    hub_clone "$hub" dinov3 31703e4
+    hub_clone "$hub" dinov2 7764ea0
+    local dino="$hub/checkpoints/dinov2_vitl14_reg4_pretrain.pth"
+    if [ -f "$dino" ]; then echo "$dino exists"; else
+        mkdir -p "$hub/checkpoints"
+        wget --progress=dot:giga -O "$dino.part" https://dl.fbaipublicfiles.com/dinov2/dinov2_vitl14/dinov2_vitl14_reg4_pretrain.pth
+        mv "$dino.part" "$dino"; fi
 }
 
 step_check() {      # the environment imports what every phase needs
     # expected complaints: triton 3.8.0 (torch declares 3.3.0), numpy 1.26.4 (opencv-python and moge declare >= 2)
-    # and declared dependencies that the code never loads: of moge / utils3d-moge (gradio, moderngl, ...) and of bpy
-    # (cython, zstandard; its wheel's metadata names Python 3.9, hence 'bpy 4.5.17 is not supported on this platform')
+    # and declared dependencies that the code never loads: of moge / utils3d-moge (gradio, moderngl, ...), of the
+    # SAM 3D Objects packages (kaolin's notebook widgets, jaxtyping, rich, ...) and of bpy (cython, zstandard; its
+    # wheel's metadata names Python 3.9, hence 'bpy 4.5.17 is not supported on this platform')
     "$PY" -m pip check || true
     "$PY" - <<'EOF'
 import cv2, numpy, torch, triton
@@ -116,8 +141,12 @@ import mmcv, mmcv.ops, fairscale, terminaltables                                
 import braceexpand, roma, yacs, einops, omegaconf, pytorch_lightning                                           # SAM 3D Body
 import pymomentum.geometry, pymomentum.torch.character                                                         # MHR
 import bpy                                                                                                     # render.py
+import hydra, spconv.pytorch, kaolin, gsplat, skimage.measure, fast_simplification, utils3d                    # SAM 3D Objects
 print('imports ok | Blender', bpy.app.version_string)
 EOF
+    LIDRA_SKIP_INIT=true XFORMERS_DISABLED=1 "$PY" -c "import sys; sys.path.insert(0, '$ROOT/third_party/sam-3d-objects')
+import sam3d_objects.model.backbone.tdfy_dit.modules.attention, sam3d_objects.model.backbone.tdfy_dit.modules.sparse
+import sam3d_objects.pipeline.inference_pipeline_pointmap; print('SAM 3D Objects imports ok')"
     [[ "$(ffmpeg -hide_banner -encoders 2>/dev/null)" == *libx264* ]] || {
         echo "ffmpeg has no libx264 encoder (render.py)" >&2; exit 1; }
 }

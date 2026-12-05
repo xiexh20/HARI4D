@@ -3,10 +3,11 @@
 
     python run_hari4d.py --input CLIP_DIR --out OUT_DIR [--video VIDEO] [--gpu N] [--from PHASE]
 
-CLIP_DIR holds rgb/, human_mask/, object_mask/ and object.obj (see README.md); frames are assumed to be 30 fps.
+CLIP_DIR holds rgb/, human_mask/, object_mask/ and optionally object.obj (see README.md; without it, SAM 3D Objects
+reconstructs the object from the rest frame); frames are assumed to be 30 fps.
 Phases, with intermediate files in OUT_DIR/work/:
     preprocess  MoGe-3 depth and camera, HOI-DETR boxes, SAM 3D Body, MHR -> SMPL-X fit
-    object      object initialization and tracking
+    object      the object mesh (SAM 3D Objects, if not given), its initialization and tracking
     human       ReachNet, TouchNet and post-processing
     export      final results in OUT_DIR/results/
 """
@@ -43,6 +44,11 @@ def main():
 
     out = args.out.resolve()
     work = out / 'work'
+    mesh_dir = args.input if start == 0 else work / 'clip'
+    sam3d_config = config.SAM3D_OBJECTS_REPO / 'checkpoints' / 'hf' / 'pipeline.yaml'
+    if start <= 1 and not (mesh_dir / 'object.obj').is_file() and not sam3d_config.is_file():
+        raise SystemExit(f'no object.obj in {mesh_dir}, and SAM 3D Objects, which makes it, is not installed '
+                         f'({sam3d_config} missing; README.md, Installation)')
     t0 = time.time()
     if start == 0:
         if args.video:

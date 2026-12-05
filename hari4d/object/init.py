@@ -1,4 +1,5 @@
-"""Object initialization: HOI-DETR contact, the hand depth anchor and the init frames, then the object's metric size,
+"""Object initialization: HOI-DETR contact, the hand depth anchor and the init frames, the canonical mesh (the clip's
+object.obj, or SAM 3D Objects on the rest frame B when there is none), then the object's metric size,
 its registration at the rest frame B, the IoU fallback, the start rule (only if needed) and the start pose.
 Given a start pose (demo.py), the clip's object.obj is taken as the metric mesh and that pose as its start, checked
 against the anchored depth, so only the contact and the depth anchor are computed.
@@ -17,7 +18,7 @@ import cv2  # noqa: E402
 import trimesh  # noqa: E402
 from threadpoolctl import threadpool_limits  # noqa: E402
 
-from hari4d.object import contact, depth, frames  # noqa: E402
+from hari4d.object import contact, depth, frames, sam3d  # noqa: E402
 from hari4d.object.contact import (NoGateFrame, clip_frames, image_hw, largest_overlap_frame, mask_areas,  # noqa: E402
                                    raw_contact_flags, read_mask)
 from hari4d.object.depth import AnchoredDepth, raster_depth  # noqa: E402
@@ -107,8 +108,14 @@ def cloud_sphere(depth, mask, K):
     return float(np.linalg.norm(P - np.median(P, 0), axis=1).max()), len(P)
 
 
-def metric_size(work, B, out_mesh):
-    """Centre the clip's object mesh and scale it so that its radius around the median point equals the radius of the
+def canonical_mesh(work):
+    """The object's canonical mesh: the clip's object.obj, else the one SAM 3D Objects made at the rest frame B."""
+    given = work / 'clip' / 'object.obj'
+    return given if given.is_file() else sam3d.mesh_path(work)
+
+
+def metric_size(work, B, mesh_path, out_mesh):
+    """Centre the canonical mesh (mesh_path) and scale it so that its radius around the median point equals the radius of the
     object's point cloud in the anchored depth at B. Writes out_mesh, whose 8-decimal OBJ the registration reads back;
     returns False, with the reason printed, when frame B has no usable cloud."""
     clip = work / 'clip'
@@ -124,12 +131,12 @@ def metric_size(work, B, out_mesh):
     if r_cloud is None:
         print(f'metric size: the object cloud at frame {B} is too thin ({n} points)', flush=True)
         return False
-    mesh = trimesh.load(str(clip / 'object.obj'), force='mesh', process=False)
+    mesh = trimesh.load(str(mesh_path), force='mesh', process=False)
     Vc = np.asarray(mesh.vertices, float)
     Vc = Vc - Vc.mean(0)
     r_mesh = float(np.linalg.norm(Vc - np.median(Vc, 0), axis=1).max())
     if r_mesh <= 1e-9:
-        raise SystemExit(f'{clip / "object.obj"}: degenerate mesh (radius {r_mesh})')
+        raise SystemExit(f'{mesh_path}: degenerate mesh (radius {r_mesh})')
     s = r_cloud / r_mesh
     out = trimesh.Trimesh(Vc * s, mesh.faces, process=False)
     out.export(str(out_mesh))
@@ -241,9 +248,10 @@ def overlap_frame(work):
 
 
 def fallback(work, models, rec, reg):
-    """IoU fallback: if pass 1's IoU after the polish is below FALLBACK_IOU, size and register again at the overlap
-    frame B2 (pass 2, in object/pass2/) and keep the pass with the higher IoU (ties: pass 1); a kept pass 2 moves pass
-    1's files to object/pass1/. Returns (the init-frames record in effect, the decision, the kept registration)."""
+    """IoU fallback: if pass 1's IoU after the polish is below FALLBACK_IOU, size the same canonical mesh and register
+    it again at the overlap frame B2 (pass 2, in object/pass2/) and keep the pass with the higher IoU (ties: pass 1); a
+    kept pass 2 moves pass 1's files to object/pass1/. Returns (the init-frames record in effect, the decision, the kept
+    registration)."""
     obj = work / 'object'
     B1, iou1 = int(rec['B']), float(reg['iou_after'])
     decision = dict(threshold=FALLBACK_IOU, reason='iou_ok', flagged=False, pass1=dict(B=B1, iou_after=iou1),
@@ -269,7 +277,7 @@ def fallback(work, models, rec, reg):
     pass2_dir = obj / 'pass2'
     pass2_dir.mkdir(exist_ok=True)
     with one_thread():
-        sized = metric_size(work, B2, pass2_dir / 'object_mesh_initial.obj')
+        sized = metric_size(work, B2, canonical_mesh(work), pass2_dir / 'object_mesh_initial.obj')
     reg2 = None
     if not sized:
         decision['pass2']['error'] = 'the metric size has no usable object cloud at B2'
@@ -523,7 +531,9 @@ def main(work: Path, start_pose_file: Path = None):
             given_start(work, start_pose_file)
             return
         rec = frames.select(work)
-        if not metric_size(work, int(rec['B']), obj / 'object_mesh_initial.obj'):
+        if not (work / 'clip' / 'object.obj').is_file():   # the paper's canonical mesh: SAM 3D Objects on the rest frame B
+            sam3d.reconstruct(work, int(rec['B']))
+        if not metric_size(work, int(rec['B']), canonical_mesh(work), obj / 'object_mesh_initial.obj'):
             raise SystemExit('metric size: no object cloud at the rest frame B')
     write_json(obj / 'metric_size.json', dict(B=int(rec['B'])))
 

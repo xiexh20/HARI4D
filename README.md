@@ -33,7 +33,7 @@ git clone https://github.com/xiexh20/HARI4D.git && cd HARI4D
 bash install.sh   # with CUDA 12.6: CUDA_HOME=/usr/local/cuda-12.6 bash install.sh
 ```
 
-`install.sh` creates the conda environment `hari4d`, clones [SAM 3D Body](https://github.com/facebookresearch/sam-3d-body), [MHR](https://github.com/facebookresearch/MHR) and [HOI-DETR](https://github.com/AhmadDarKhalil/HOI-DETR) into `third_party/` and downloads our checkpoints and the pretrained front-end models.
+`install.sh` creates the conda environment `hari4d`, clones [SAM 3D Body](https://github.com/facebookresearch/sam-3d-body), [SAM 3D Objects](https://github.com/facebookresearch/sam-3d-objects), [MHR](https://github.com/facebookresearch/MHR) and [HOI-DETR](https://github.com/AhmadDarKhalil/HOI-DETR) into `third_party/` and downloads our checkpoints and the pretrained front-end models. The SAM 3D Body and SAM 3D Objects weights are gated: request access to [facebook/sam-3d-body-dinov3](https://huggingface.co/facebook/sam-3d-body-dinov3) and [facebook/sam-3d-objects](https://huggingface.co/facebook/sam-3d-objects) on Hugging Face and log in (`huggingface-cli login`) before running it.
 
 ### Checkpoints and body models
 
@@ -83,8 +83,10 @@ CLIP_DIR/
 ├── rgb/            00000.jpg, 00001.jpg, ...   (zero-padded)
 ├── human_mask/     00000.png, 00001.png, ...   (white = person)
 ├── object_mask/    00000.png, 00001.png, ...   (white = object)
-└── object.obj      the object mesh (any scale)
+└── object.obj      optional: the object mesh (any scale)
 ```
+
+Without `object.obj`, SAM 3D Objects reconstructs the object from the rest frame (the paper, Sec. 3.1), in `OUT_DIR/work/object/object_sam3d.obj`.
 
 ```bash
 conda activate hari4d

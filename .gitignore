@@ -4,6 +4,7 @@ __pycache__/
 
 # external repositories (install.sh clones them; third_party/foundationpose is part of this repository)
 /third_party/sam-3d-body
+/third_party/sam-3d-objects
 /third_party/MHR
 /third_party/HOI-DETR
 

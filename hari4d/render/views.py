@@ -309,10 +309,12 @@ def pick_yaw(run, hands, target, foci, up, h0, dist, w, h):
 
 # ---------------------------------------------------------------------------------------------------- colours
 def object_colors(out, object_V):
-    """The per-vertex colours (sRGB, uint8) of the input mesh OUT_DIR/work/clip/object.obj, when it has them and is the
-    result's mesh up to a scale and a shift (the initialization keeps the vertex order); else None."""
-    path = Path(out) / 'work' / 'clip' / 'object.obj'
-    if not path.is_file():
+    """The per-vertex colours (sRGB, uint8) of the canonical mesh, OUT_DIR/work/clip/object.obj or the one SAM 3D Objects
+    made (OUT_DIR/work/object/object_sam3d.obj), when it has them and is the result's mesh up to a scale and a shift (the
+    initialization keeps the vertex order); else None."""
+    paths = [Path(out) / 'work' / 'clip' / 'object.obj', Path(out) / 'work' / 'object' / 'object_sam3d.obj']
+    path = next((p for p in paths if p.is_file()), None)
+    if path is None:
         return None
     mesh = trimesh.load(path, force='mesh', process=False)
     if mesh.visual.kind != 'vertex' or len(mesh.vertices) != len(object_V):
@@ -350,8 +352,8 @@ def main(out: Path):
     gpu_free_gb = torch.cuda.mem_get_info()[0] / 2**30
 
     colors = object_colors(out, run['object_V'])
-    print('object colours: ' + ('the vertex colours of work/clip/object.obj' if colors is not None else
-                                'none in work/clip/object.obj, a uniform colour'), flush=True)
+    print('object colours: ' + ('the canonical mesh\'s vertex colours' if colors is not None else
+                                'none in the canonical mesh, a uniform colour'), flush=True)
     dst = Path(out) / 'render' / 'views.npz'
     dst.parent.mkdir(parents=True, exist_ok=True)
     light_target = np.median(np.asarray(run['V'][::max(1, n // 20)], np.float64).reshape(-1, 3), 0)   # of 'ours'

@@ -1,0 +1,64 @@
+Patch for SAM 3D Objects (https://github.com/facebookresearch/sam-3d-objects) at commit 81a8237; SAM 3D Objects is under the SAM License.
+It renames the utils3d functions SAM 3D Objects imports, and two it renders with, to their names in utils3d 3fab839
+(requirements.txt); its mesh post-processing and texture baking, which HARI4D does not run, are left as they are.
+
+diff --git a/sam3d_objects/model/backbone/tdfy_dit/utils/postprocessing_utils.py b/sam3d_objects/model/backbone/tdfy_dit/utils/postprocessing_utils.py
+index de7a4da..b964a04 100644
+--- a/sam3d_objects/model/backbone/tdfy_dit/utils/postprocessing_utils.py
++++ b/sam3d_objects/model/backbone/tdfy_dit/utils/postprocessing_utils.py
+@@ -55,7 +55,7 @@ def _fill_holes(
+     pitchs = torch.tensor(pitchs).cuda()
+     radius = 2.0
+     fov = torch.deg2rad(torch.tensor(40)).cuda()
+-    projection = utils3d.torch.perspective_from_fov_xy(fov, fov, 1, 3)
++    projection = utils3d.torch.perspective_from_fov(fov_x=fov, fov_y=fov, near=1, far=3)
+     views = []
+     for yaw, pitch in zip(yaws, pitchs):
+         orig = (
+diff --git a/sam3d_objects/model/backbone/tdfy_dit/utils/render_utils.py b/sam3d_objects/model/backbone/tdfy_dit/utils/render_utils.py
+index c7d8514..43f9ea1 100644
+--- a/sam3d_objects/model/backbone/tdfy_dit/utils/render_utils.py
++++ b/sam3d_objects/model/backbone/tdfy_dit/utils/render_utils.py
+@@ -41,7 +41,7 @@ def yaw_pitch_r_fov_to_extrinsics_intrinsics(yaws, pitchs, rs, fovs):
+             torch.tensor([0, 0, 0]).float().cuda(),
+             torch.tensor([0, 0, 1]).float().cuda(),
+         )
+-        intr = utils3d.torch.intrinsics_from_fov_xy(fov, fov)
++        intr = utils3d.torch.intrinsics_from_fov(fov_x=fov, fov_y=fov)
+         extrinsics.append(extr)
+         intrinsics.append(intr)
+     if not is_list:
+diff --git a/sam3d_objects/pipeline/layout_post_optimization_utils.py b/sam3d_objects/pipeline/layout_post_optimization_utils.py
+index b5736c4..9ecc4c5 100644
+--- a/sam3d_objects/pipeline/layout_post_optimization_utils.py
++++ b/sam3d_objects/pipeline/layout_post_optimization_utils.py
+@@ -21,7 +21,7 @@ from scipy.ndimage import label, binary_dilation, binary_fill_holes, binary_eros
+ import copy
+ from sam3d_objects.model.backbone.tdfy_dit.renderers.gaussian_render import GaussianRenderer
+ from loguru import logger
+-from utils3d.numpy import depth_edge
++from utils3d.numpy import depth_map_edge as depth_edge
+ 
+ def remove_small_regions(mask, min_area=100):
+     """
+diff --git a/sam3d_objects/utils/visualization/image_mesh.py b/sam3d_objects/utils/visualization/image_mesh.py
+index 81f996f..94c2671 100644
+--- a/sam3d_objects/utils/visualization/image_mesh.py
++++ b/sam3d_objects/utils/visualization/image_mesh.py
+@@ -7,11 +7,11 @@ from pytorch3d.structures import Meshes
+ from pytorch3d.renderer.mesh.textures import TexturesVertex
+ 
+ from utils3d.numpy import (
+-    depth_edge,
+-    normals_edge,
+-    points_to_normals,
+-    image_uv,
+-    image_mesh,
++    depth_map_edge as depth_edge,
++    normal_map_edge as normals_edge,
++    point_map_to_normal_map as points_to_normals,
++    uv_map as image_uv,
++    build_mesh_from_map as image_mesh,
+ )
+ 
+ np.acos = np.arccos  # sam3d_objects-3dfy version of numpy doesn't have acos

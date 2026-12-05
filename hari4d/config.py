@@ -6,6 +6,7 @@ REPO = Path(__file__).resolve().parents[1]
 # Third-party code: cloned by install.sh, except the vendored FoundationPose.
 THIRD_PARTY = REPO / 'third_party'
 SAM3D_BODY_REPO = THIRD_PARTY / 'sam-3d-body'
+SAM3D_OBJECTS_REPO = THIRD_PARTY / 'sam-3d-objects'   # its weights in checkpoints/hf (install.sh)
 MHR_REPO = THIRD_PARTY / 'MHR'
 HOIDETR_REPO = THIRD_PARTY / 'HOI-DETR'
 FOUNDATIONPOSE = THIRD_PARTY / 'foundationpose'
@@ -27,7 +28,9 @@ MHR_HAND_VERTEX_IDS = REPO / 'data' / 'mhr_hand_vertex_ids.npz'
 
 # Front-end models on Hugging Face as (repo id, commit): install.sh downloads them, the run loads them offline.
 MOGE3 = ('Ruicheng/moge-3-vitg', '6ef26c5a4b4148dab5ccaacdb08b72dc66380475')
+MOGE1 = ('Ruicheng/moge-vitl', 'ad326bfb61facd6c52b5a825bc1e34d7c97d9672')   # SAM 3D Objects' depth model
 SAM3D_BODY = ('facebook/sam-3d-body-dinov3', '11aaa346c7204874a1cbafe3d39a979080b2c55a')
+SAM3D_OBJECTS = ('facebook/sam-3d-objects', '2e73555018d2741ccd486e56c24fac41155a1dc6')
 
 # Temporal smoothing: Gaussian sigma in frames (30 fps).
 HUMAN_SMOOTH_SIGMA_FRAMES = 2.5

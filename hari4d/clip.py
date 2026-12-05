@@ -1,4 +1,4 @@
-"""Input clip folder (rgb/, human_mask/, object_mask/, object.obj; see README.md) and its copy in OUT_DIR/work/clip/.
+"""Input clip folder (rgb/, human_mask/, object_mask/ and optionally object.obj; see README.md) and its copy in OUT_DIR/work/clip/.
 
 Frames may be .jpg, .jpeg or .png and are taken in name order; each mask is a .png named like its frame.
 """
@@ -33,8 +33,6 @@ def write(inp: Path, dst: Path) -> None:
         if missing:
             raise SystemExit(f'{len(missing)} of {len(frames)} masks missing in {inp / sub} (first: {missing[0]}): '
                              'one .png per frame, named like the frame')
-    if not (inp / 'object.obj').is_file():
-        raise SystemExit(f'no {inp / "object.obj"}')
 
     if dst.is_symlink():   # demo.py links WORK/clip to its input folder
         dst.unlink()
@@ -50,4 +48,5 @@ def write(inp: Path, dst: Path) -> None:
         for sub in ('human_mask', 'object_mask'):
             mask = np.asarray(Image.open(inp / sub / (f.stem + '.png')).convert('L'))
             Image.fromarray(np.where(mask > 127, 255, 0).astype(np.uint8)).save(dst / sub / f'{i:05d}.png')
-    shutil.copyfile(inp / 'object.obj', dst / 'object.obj')
+    if (inp / 'object.obj').is_file():   # else the object initialization makes it with SAM 3D Objects
+        shutil.copyfile(inp / 'object.obj', dst / 'object.obj')

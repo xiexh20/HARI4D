@@ -5,7 +5,7 @@ seen from the input camera and a level close-up of the hands, and the three side
     python render.py OUT_DIR [--gpu N]
 
 OUT_DIR is the output folder of run_hari4d.py or demo.py: the results in OUT_DIR/results/ and the frames in
-OUT_DIR/work/clip/rgb/. The object keeps the vertex colours of OUT_DIR/work/clip/object.obj if it has them.
+OUT_DIR/work/clip/rgb/. The object keeps the vertex colours of its canonical mesh if it has them.
 Videos in OUT_DIR/render/: input.mp4, ours.mp4 and closeup.mp4 (720 px tall, 30 fps) and side_by_side.mp4.
 """
 import argparse
