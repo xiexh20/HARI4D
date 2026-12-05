@@ -18,10 +18,10 @@ Authors: Semin Kim, Xianghui Xie, Chuqiao Li, Jongyoo Kim, Gerard Pons-Moll
 ## TODO
 
 - [x] In-the-wild pipeline
-- [ ] ARCTIC evaluation script
-- [ ] BEHAVE evaluation script
 - [x] Demo on ARCTIC
 - [x] Demo on in-the-wild videos
+- [ ] ARCTIC evaluation script
+- [ ] BEHAVE evaluation script
 - [ ] Training script
 
 ## Installation
