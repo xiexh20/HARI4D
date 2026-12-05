@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Installs everything HARI4D needs except our checkpoints and the SMPL-X body model files (README.md): one conda
-# environment, SAM 3D Body, MHR and HOI-DETR under third_party/ (with our patches), FoundationPose's C++ extension
-# and the pretrained front-end models.
+# Installs everything HARI4D needs except the FoundationPose weights and the SMPL-X body model files (README.md): one
+# conda environment, SAM 3D Body, MHR and HOI-DETR under third_party/ (with our patches), FoundationPose's C++
+# extension, our checkpoints and the pretrained front-end models.
 #
 #   bash install.sh                  # all steps in order: code env torch packages pymomentum mycpp models check
 #   bash install.sh models check     # only the steps given
@@ -79,7 +79,9 @@ step_mycpp() {      # FoundationPose's C++ extension
     (cd "$MYCPP/build" && cmake .. -DPYTHON_EXECUTABLE="$PY" -Dpybind11_DIR="$("$PY" -m pybind11 --cmakedir)" && make -j"${MAX_JOBS:-16}")
 }
 
-step_models() {     # the pretrained front-end models (the run loads them from the local caches)
+step_models() {     # our checkpoints (weights/) and the pretrained front-end models (the run loads them from the local caches)
+    "$PREFIX/bin/huggingface-cli" download simonkim117/HARI4D --revision aa9ec5b9b262d557c61ee613b9b839f883b06aa0 \
+        --include "*.pt" "*.pth" --local-dir "$ROOT/weights"
     local ckpt="$ROOT/third_party/HOI-DETR/checkpoints/epoch_5.pth"
     if [ -f "$ckpt" ]; then echo "$ckpt exists"; else
         mkdir -p "$(dirname "$ckpt")"
@@ -121,4 +123,4 @@ for s in "${STEPS[@]}"; do
     echo "=== $s ($(date '+%Y-%m-%d %H:%M:%S'))"
     "step_$s"
 done
-echo "install.sh: done (${STEPS[*]}). Next: our checkpoints and the body models (README.md)."
+echo "install.sh: done (${STEPS[*]}). Next: the FoundationPose weights and the SMPL-X files (README.md)."

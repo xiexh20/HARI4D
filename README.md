@@ -32,7 +32,7 @@ git clone <this repository> HARI4D && cd HARI4D
 bash install.sh
 ```
 
-`install.sh` creates the conda environment `hari4d`, clones [SAM 3D Body](https://github.com/facebookresearch/sam-3d-body), [MHR](https://github.com/facebookresearch/MHR) and [HOI-DETR](https://github.com/AhmadDarKhalil/HOI-DETR) into `third_party/` and downloads the pretrained front-end models.
+`install.sh` creates the conda environment `hari4d`, clones [SAM 3D Body](https://github.com/facebookresearch/sam-3d-body), [MHR](https://github.com/facebookresearch/MHR) and [HOI-DETR](https://github.com/AhmadDarKhalil/HOI-DETR) into `third_party/` and downloads our checkpoints and the pretrained front-end models.
 
 ### Checkpoints and body models
 
@@ -50,7 +50,7 @@ HARI4D/
     └── MANO_SMPLX_vertex_ids.pkl
 ```
 
-- HARI4D checkpoints: unzip [hari4d_weights.zip](https://drive.google.com/file/d/1rI3a7LNXtKCcEaCdjMAuNxhrFUfPpOrH/view?usp=drive_link) in the repository root.
+- HARI4D checkpoints: downloaded by `install.sh` from [Hugging Face](https://huggingface.co/simonkim117/HARI4D).
 - FoundationPose: the two weight folders linked in the [FoundationPose](https://github.com/NVlabs/FoundationPose) README.
 - SMPL-X: SMPL-X v1.1 (NPZ) and the MANO vertex indices from the [SMPL-X website](https://smpl-x.is.tue.mpg.de).
 
