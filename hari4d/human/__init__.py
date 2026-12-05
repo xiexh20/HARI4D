@@ -18,4 +18,5 @@ def run(work: Path, gpu):
             rc = subprocess.run([sys.executable, '-B', '-m', f'hari4d.human.{name}', str(work)], cwd=REPO, stdout=f,
                                 stderr=subprocess.STDOUT, env=dict(os.environ, CUDA_VISIBLE_DEVICES=devices)).returncode
         if rc:
-            raise SystemExit(f'hari4d.human.{name} failed (exit {rc}), see {log}')
+            last = log.read_text().strip().splitlines()[-1:]
+            raise SystemExit(f'hari4d.human.{name} failed (exit {rc}): {"".join(last)}\nsee {log}')

@@ -23,5 +23,6 @@ def run(work: Path, gpu: str) -> None:
         with open(logs / f'{name}.log', 'w') as log:
             rc = subprocess.run(cmd, cwd=REPO, env=env, stdout=log, stderr=subprocess.STDOUT).returncode
         if rc != 0:
-            raise SystemExit(f'[preprocess] {name} failed (exit code {rc}), see {logs / name}.log')
+            last = (logs / f'{name}.log').read_text().strip().splitlines()[-1:]
+            raise SystemExit(f'[preprocess] {name} failed (exit code {rc}): {"".join(last)}\nsee {logs / name}.log')
         print(f'[preprocess] {name} done in {time.time() - t0:.0f} s', flush=True)

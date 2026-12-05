@@ -1,6 +1,8 @@
 """Object initialization: HOI-DETR contact, the hand depth anchor and the init frames, then the object's metric size,
 its registration at the rest frame B, the IoU fallback, the start rule (only if needed) and the start pose.
-Usage: python -m hari4d.object.init WORK (writes WORK/object/)"""
+Given a start pose (demo.py), the clip's object.obj is taken as the metric mesh and that pose as its start, checked
+against the anchored depth, so only the contact and the depth anchor are computed.
+Usage: python -m hari4d.object.init WORK [START_POSE_JSON] (writes WORK/object/)"""
 import json
 import os
 import shutil
@@ -36,6 +38,7 @@ CONTOUR_STEP = 2.0              # px between outline samples
 CONTOUR_PERSON_PX = 7           # px: mask outline samples this close to the person are left out
 VOTE_MIN_PX = 200               # with fewer voting pixels the start pose keeps the polish's own N
 VOTE_PERSON_PX = 5              # px at 1440 px image width: pixels this close to the person do not vote
+MAX_DEPTH_OFF = 0.1             # a given start pose must put the object within 10 % of the anchored depth
 
 
 @contextmanager
@@ -470,13 +473,55 @@ def depth_votes(clip, f, D, Zr):
     return D[sel].astype(np.float64) / Zr[sel], None
 
 
+# ---------------------------------------------------------------------------------------------------- given start
+def given_start(work, pose_file):
+    """The start of demo.py: the clip's object.obj as the metric mesh, with the given pose at its frame. Stops when they
+    do not sit on the anchored depth, the one the tracker uses: the median ratio of anchored to rendered depth over the
+    object's pixels (as in start_pose) must be within MAX_DEPTH_OFF of 1."""
+    clip, obj = work / 'clip', work / 'object'
+    mesh = trimesh.load(str(clip / 'object.obj'), force='mesh', process=False)
+    if mesh.visual.kind is None:
+        shutil.copyfile(clip / 'object.obj', obj / 'object_mesh.obj')
+    else:   # colours or a texture would change what FoundationPose renders: keep the geometry, as the init does
+        trimesh.Trimesh(mesh.vertices, mesh.faces, process=False).export(str(obj / 'object_mesh.obj'))
+    shutil.copyfile(pose_file, obj / 'start_pose.json')
+
+    (frame, pose), = json.loads(Path(pose_file).read_text()).items()
+    f0, pose = int(frame), np.asarray(pose, float)
+    try:
+        D = AnchoredDepth(work)(f0)
+    except (KeyError, FileNotFoundError) as ex:
+        print(f'start pose given at frame {f0}, not checked: no anchored depth ({ex})', flush=True)
+        return
+    H, W = image_hw(clip)
+    Kd = np.array(json.loads((clip / 'camera.json').read_text())['K'], float)
+    Kd[0] *= D.shape[1] / float(W)
+    Kd[1] *= D.shape[0] / float(H)
+    V = np.asarray(mesh.vertices, float) @ pose[:3, :3].T + pose[:3, 3]
+    votes, why = depth_votes(clip, f0, D, raster_depth(V, np.asarray(mesh.faces, np.int64), Kd, D.shape))
+    if why is None and len(votes) < VOTE_MIN_PX:
+        why = f'only {len(votes)} voting pixels'
+    if why is not None:
+        print(f'start pose given at frame {f0}, not checked: {why}', flush=True)
+        return
+    ratio = float(np.median(votes))
+    print(f'start pose given at frame {f0}: anchored / rendered depth {ratio:.3f} over {len(votes)} px', flush=True)
+    if abs(ratio - 1) > MAX_DEPTH_OFF:
+        raise SystemExit(f'object.obj and start_pose.json are off the anchored depth at frame {f0} '
+                         f'(ratio {ratio:.3f}): give the mesh and start pose of HARI4D\'s own initialization '
+                         '(see demo.py)')
+
+
 # ---------------------------------------------------------------------------------------------------- the process
-def main(work: Path):
+def main(work: Path, start_pose_file: Path = None):
     obj = work / 'object'
     obj.mkdir(parents=True, exist_ok=True)
     with one_thread():
         contact.associate(work)
         depth.anchor(work)
+        if start_pose_file is not None:
+            given_start(work, start_pose_file)
+            return
         rec = frames.select(work)
         if not metric_size(work, int(rec['B']), obj / 'object_mesh_initial.obj'):
             raise SystemExit('metric size: no object cloud at the rest frame B')
@@ -503,4 +548,4 @@ def main(work: Path):
 
 
 if __name__ == '__main__':
-    main(Path(sys.argv[1]))
+    main(Path(sys.argv[1]), Path(sys.argv[2]) if len(sys.argv) > 2 else None)

@@ -36,7 +36,9 @@ def write(inp: Path, dst: Path) -> None:
     if not (inp / 'object.obj').is_file():
         raise SystemExit(f'no {inp / "object.obj"}')
 
-    if dst.exists():
+    if dst.is_symlink():   # demo.py links WORK/clip to its input folder
+        dst.unlink()
+    elif dst.exists():
         shutil.rmtree(dst)
     for sub in ('rgb', 'human_mask', 'object_mask'):
         (dst / sub).mkdir(parents=True)
