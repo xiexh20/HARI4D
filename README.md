@@ -106,7 +106,7 @@ Results in `OUT_DIR/results/`, in the camera frame (`frames` in each .npz gives 
 
 ## Acknowledgements
 
-Built on [FoundationPose](https://github.com/NVlabs/FoundationPose), [FoundationPose++](https://github.com/teal024/FoundationPose-plus-plus), [SAM 3D Body](https://github.com/facebookresearch/sam-3d-body), [MHR](https://github.com/facebookresearch/MHR), [MoGe](https://github.com/microsoft/MoGe), [HOI-DETR](https://github.com/AhmadDarKhalil/HOI-DETR), [SMPL-X](https://github.com/vchoutas/smplx) and [MANO](https://mano.is.tue.mpg.de).
+Built on [FoundationPose](https://github.com/NVlabs/FoundationPose), [FoundationPose++](https://github.com/teal024/FoundationPose-plus-plus), [SAM 3D Body](https://github.com/facebookresearch/sam-3d-body), [SAM 3D Objects](https://github.com/facebookresearch/sam-3d-objects), [MHR](https://github.com/facebookresearch/MHR), [MoGe](https://github.com/microsoft/MoGe), [HOI-DETR](https://github.com/AhmadDarKhalil/HOI-DETR), [SMPL-X](https://github.com/vchoutas/smplx) and [MANO](https://mano.is.tue.mpg.de).
 
 ## Citation
 
