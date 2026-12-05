@@ -26,11 +26,11 @@ Authors: Semin Kim, Xianghui Xie, Chuqiao Li, Jongyoo Kim, Gerard Pons-Moll
 
 ## Installation
 
-Tested on Ubuntu 22.04 with CUDA 12.8 and an RTX 5090.
+Tested on Ubuntu 22.04 with CUDA 12.8 on an RTX 5090 and CUDA 12.6 on an RTX 4090. Needs conda, a CUDA 12 toolkit and the system packages listed at the top of `install.sh`.
 
 ```bash
-git clone <this repository> HARI4D && cd HARI4D
-bash install.sh
+git clone https://github.com/SimonKim4100/HARI4D.git && cd HARI4D
+bash install.sh   # with CUDA 12.6: CUDA_HOME=/usr/local/cuda-12.6 bash install.sh
 ```
 
 `install.sh` creates the conda environment `hari4d`, clones [SAM 3D Body](https://github.com/facebookresearch/sam-3d-body), [MHR](https://github.com/facebookresearch/MHR) and [HOI-DETR](https://github.com/AhmadDarKhalil/HOI-DETR) into `third_party/` and downloads our checkpoints and the pretrained front-end models.
@@ -67,11 +67,12 @@ Three prepared clips with the preprocessing already done (frames, masks, MoGe-3 
 
 ```bash
 conda activate hari4d
+wget -P demo https://huggingface.co/simonkim117/HARI4D/resolve/main/demo/watermelon.zip
 unzip demo/watermelon.zip -d demo
 python demo.py --input demo/watermelon --out outputs/watermelon
 ```
 
-The results are written as in [Running](#running). `python demo.py --help` lists the files of a demo clip.
+The results are written as in [Running](#running), and rendered into `outputs/watermelon/render/side_by_side.mp4`: the input, our reconstruction and a close-up of the hands. `python demo.py --help` lists the files of a demo clip.
 
 ## Running
 
@@ -100,6 +101,8 @@ Results in `OUT_DIR/results/`, in the camera frame (`frames` in each .npz gives 
 | `object.npz` | per frame: rotation `R` and translation `t` of `object_mesh.obj`, its vertices |
 | `object_mesh.obj` | the metric object mesh |
 | `camera.json` | intrinsics `K`, image width and height |
+
+`python render.py OUT_DIR` renders the results with Blender: the input, our reconstruction and a close-up of the hands, side by side in `OUT_DIR/render/side_by_side.mp4`.
 
 ## Acknowledgements
 

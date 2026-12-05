@@ -6,9 +6,10 @@
 #   bash install.sh                  # all steps in order: code env torch packages pymomentum mycpp models check
 #   bash install.sh models check     # only the steps given
 #
-# Needs conda, git, wget, ffmpeg, an NVIDIA driver for CUDA 12.8, the CUDA 12.8 toolkit (nvcc), gcc / g++,
-# cmake >= 3.15, Boost, Eigen3 and OpenMP (Ubuntu: sudo apt install build-essential cmake ffmpeg libboost-system-dev
-# libboost-program-options-dev libeigen3-dev).
+# Needs conda, git, wget, ffmpeg (with libx264), an NVIDIA driver for CUDA 12.8, a CUDA 12 toolkit (nvcc: 12.8 or 12.6),
+# gcc / g++, cmake >= 3.15, Boost, Eigen3, OpenMP and the X11 libraries Blender's Python module links (Ubuntu:
+# sudo apt install build-essential cmake ffmpeg libboost-system-dev libboost-program-options-dev libeigen3-dev
+# libx11-6 libxi6 libxfixes3 libxrender1 libxkbcommon0 libsm6 libice6).
 # SAM 3D Body is gated: request access at https://huggingface.co/facebook/sam-3d-body-dinov3 and log in to Hugging Face
 # (huggingface-cli login, or set HF_TOKEN) before the 'models' step.
 # Settings: ENV_NAME [hari4d], ENV_PREFIX [$(conda info --base)/envs/$ENV_NAME], CUDA_HOME [/usr/local/cuda-12.8],
@@ -54,7 +55,7 @@ step_torch() {
 step_packages() {   # every other pip package at its tested version, without dependency resolution
     # the builds need setuptools 80.9.0 (nvdiffrast and MoGe read pyproject metadata; mmcv 1.7.2 imports
     # pkg_resources, gone in setuptools >= 81); requirements.txt then puts back setuptools 60.2.0
-    if [ ! -x "$CUDA_HOME/bin/nvcc" ]; then echo "no nvcc in CUDA_HOME=$CUDA_HOME: set CUDA_HOME to your CUDA 12.8 toolkit" >&2; exit 1; fi
+    if [ ! -x "$CUDA_HOME/bin/nvcc" ]; then echo "no nvcc in CUDA_HOME=$CUDA_HOME: set CUDA_HOME to your CUDA 12 toolkit (12.8, or 12.6)" >&2; exit 1; fi
     "$PY" -m pip install setuptools==80.9.0 wheel==0.46.3 ninja==1.11.1.1
     if [ -z "${TORCH_CUDA_ARCH_LIST:-}" ]; then
         TORCH_CUDA_ARCH_LIST=$("$PY" -c "import torch; print('%d.%d' % torch.cuda.get_device_capability(0))") || {
@@ -102,7 +103,8 @@ step_models() {     # our checkpoints (weights/) and the pretrained front-end mo
 
 step_check() {      # the environment imports what every phase needs
     # expected complaints: triton 3.8.0 (torch declares 3.3.0), numpy 1.26.4 (opencv-python and moge declare >= 2)
-    # and declared dependencies of moge / utils3d-moge that the code never loads (gradio, moderngl, ...)
+    # and declared dependencies that the code never loads: of moge / utils3d-moge (gradio, moderngl, ...) and of bpy
+    # (cython, zstandard; its wheel's metadata names Python 3.9, hence 'bpy 4.5.17 is not supported on this platform')
     "$PY" -m pip check || true
     "$PY" - <<'EOF'
 import cv2, numpy, torch, triton
@@ -113,8 +115,11 @@ import moge.model.v3, utils3d_moge, flex_gemm                                   
 import mmcv, mmcv.ops, fairscale, terminaltables                                                               # HOI-DETR
 import braceexpand, roma, yacs, einops, omegaconf, pytorch_lightning                                           # SAM 3D Body
 import pymomentum.geometry, pymomentum.torch.character                                                         # MHR
-print('imports ok')
+import bpy                                                                                                     # render.py
+print('imports ok | Blender', bpy.app.version_string)
 EOF
+    [[ "$(ffmpeg -hide_banner -encoders 2>/dev/null)" == *libx264* ]] || {
+        echo "ffmpeg has no libx264 encoder (render.py)" >&2; exit 1; }
 }
 
 STEPS=(code env torch packages pymomentum mycpp models check)

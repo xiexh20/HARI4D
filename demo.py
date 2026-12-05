@@ -17,7 +17,8 @@ All but the last line are OUT_DIR/work/clip/ of a run_hari4d.py run (its object.
 scale). object.obj and start_pose.json are OUT_DIR/work/object/object_mesh.obj and start_pose.json of that run: they
 sit on the depth the tracker uses, MoGe-3 depth shifted to SAM 3D Body's hands, not on moge3_depth itself, and the run
 stops when a given pose does not.
-Results in OUT_DIR/results/, as with run_hari4d.py.
+Results in OUT_DIR/results/, as with run_hari4d.py; at the end they are rendered into videos in OUT_DIR/render/
+(render.py), side by side with the input in OUT_DIR/render/side_by_side.mp4.
 """
 import argparse
 import json
@@ -30,6 +31,7 @@ from PIL import Image
 
 import hari4d.human
 import hari4d.object
+import hari4d.render
 from hari4d import config, export
 
 INPUTS = ('rgb', 'human_mask', 'object_mask', 'moge3_depth', 'camera.json', 'hoidetr.json', 'body_sam3d.npz',
@@ -83,6 +85,7 @@ def main():
     if missing:
         raise SystemExit('missing (README.md, Checkpoints and body models):\n  ' + '\n  '.join(missing))
     check_clip(clip)
+    hari4d.render.check()
 
     work = out / 'work'
     work.mkdir(parents=True, exist_ok=True)
@@ -96,6 +99,7 @@ def main():
     hari4d.object.run(work, args.gpu, start_pose=clip / 'start_pose.json')
     hari4d.human.run(work, args.gpu)
     export.export(work, out / 'results')
+    hari4d.render.run(out, args.gpu)
     print(f'[demo] done in {time.time() - t0:.0f} s', flush=True)
 
 
