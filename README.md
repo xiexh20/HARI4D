@@ -11,6 +11,7 @@ Authors: Semin Kim, Xianghui Xie, Chuqiao Li, Jongyoo Kim, Gerard Pons-Moll
 
 ## Updates
 
+- **Dec 5, 2026:** Released the demo.
 - **Dec 4, 2026:** Released the in-the-wild pipeline.
 - **Nov 25, 2026:** HARI4D is online. See [arXiv](https://arxiv.org/abs/2611.32932).
 
@@ -19,8 +20,8 @@ Authors: Semin Kim, Xianghui Xie, Chuqiao Li, Jongyoo Kim, Gerard Pons-Moll
 - [x] In-the-wild pipeline
 - [ ] ARCTIC evaluation script
 - [ ] BEHAVE evaluation script
-- [ ] Demo on ARCTIC
-- [ ] Demo on in-the-wild videos
+- [x] Demo on ARCTIC
+- [x] Demo on in-the-wild videos
 - [ ] Training script
 
 ## Installation
@@ -53,6 +54,24 @@ HARI4D/
 - HARI4D checkpoints: downloaded by `install.sh` from [Hugging Face](https://huggingface.co/simonkim117/HARI4D).
 - FoundationPose: the two weight folders linked in the [FoundationPose](https://github.com/NVlabs/FoundationPose) README.
 - SMPL-X: SMPL-X v1.1 (NPZ) and the MANO vertex indices from the [SMPL-X website](https://smpl-x.is.tue.mpg.de).
+
+## Demo
+
+Three prepared clips with the preprocessing already done (frames, masks, MoGe-3 depth and camera, HOI-DETR boxes, SAM 3D Body and its SMPL-X fit) and the object mesh, so only the object tracking, ReachNet and TouchNet run. Download a clip into `demo/`:
+
+| clip | frames | download |
+|---|---|---|
+| Watermelon | 335 | [watermelon.zip](https://huggingface.co/simonkim117/HARI4D/resolve/main/demo/watermelon.zip) (0.5 GB) |
+| Moving box | 180 | [moving_box.zip](https://huggingface.co/simonkim117/HARI4D/resolve/main/demo/moving_box.zip) (0.1 GB) |
+| ARCTIC s06 notebook | 589 | [arctic_s06_notebook.zip](https://huggingface.co/simonkim117/HARI4D/resolve/main/demo/arctic_s06_notebook.zip) (1.2 GB) |
+
+```bash
+conda activate hari4d
+unzip demo/watermelon.zip -d demo
+python demo.py --input demo/watermelon --out outputs/watermelon
+```
+
+The results are written as in [Running](#running). `python demo.py --help` lists the files of a demo clip.
 
 ## Running
 

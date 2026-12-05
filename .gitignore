@@ -19,5 +19,6 @@ __pycache__/
 /data/body_models/*
 !/data/body_models/.gitkeep
 
-# outputs
+# outputs and the demo clips (README.md, Demo)
 outputs/
+/demo/
