@@ -80,7 +80,7 @@ One folder per clip (one person, one rigid object, a static camera, 30 fps):
 
 ```
 CLIP_DIR/
-├── rgb/            00000.jpg, 00001.jpg, ...   (zero-padded)
+├── rgb/            00000.jpg, 00001.jpg, ...
 ├── human_mask/     00000.png, 00001.png, ...   (white = person)
 ├── object_mask/    00000.png, 00001.png, ...   (white = object)
 └── object.obj      optional: the object mesh (any scale)
